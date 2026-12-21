@@ -88,6 +88,7 @@ li.done span.t{text-decoration:line-through;color:var(--mut)}
     <div class="card" onclick="show('news')"><div class="ic">📰</div><div class="nm">News</div><div class="ds">top stories live</div></div>
     <div class="card" onclick="show('timer')"><div class="ic">⏰</div><div class="nm">Timer</div><div class="ds">pomodoro + countdown</div></div>
     <div class="card" onclick="show('tools')"><div class="ic">🧮</div><div class="nm">Tools</div><div class="ds">calc + converter</div></div>
+    <div class="card" onclick="window.open('launcher.html','_blank')"><div class="ic">🚀</div><div class="nm">Mission Control</div><div class="ds">every app, one page</div></div>
   </div>
 </section>
 
@@ -279,7 +280,7 @@ async function fetchWx(lat,lon,place){
     const c=d.current_weather,wc=WMO[c.weathercode]||['🌡','—'];
     let out='<div style="font-size:40px">'+wc[0]+'</div><div style="font-size:26px;font-weight:700">'+Math.round(c.temperature)+'°C</div><div class="mut">'+wc[1]+' · near '+place+' · wind '+Math.round(c.windspeed)+' km/h</div><div style="margin-top:14px">';
     for(let i=0;i<5;i++){const dw=WMO[d.daily.weather_code[i]]||['🌡',''];
-      out+='<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+new Date(d.daily.time[i]).toLocaleDateString([],{weekday:'short'})+' '+dw[0]+'</span><span>'+Math.round(d.daily.temperature_2m_max[i])+'° / '+Math.round(d.daily.temperature_2m_min[i])+'°</span></div>';}
+      out+='<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+new Date(d.daily.time[i]).toLocaleDateString([],{weekday:'short'})+' '+dw[0]+'</span><span>'+Math.round(d.daily.temperature_2m_max[i])+'° / '+Math.round(d.daily.temperature_2m_min[i])+'°</span></div>'}
     $('wxBody').innerHTML=out+'</div>';
     $('homeWeather').textContent=Math.round(c.temperature)+'°C '+wc[1];
   }catch(e){$('wxBody').textContent='weather failed to load. tap refresh.'}
