@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Control</title>
+<style>
+:root{--bg:#0d0f12;--card:#161a20;--line:#232a33;--txt:#e8edf2;--dim:#8b98a5;--acc:#00e5a0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px;max-width:900px;margin:0 auto}
+h1{font-size:26px;letter-spacing:1px}
+.sub{color:var(--dim);font-size:13px;margin:4px 0 18px}
+textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font-size:15px;resize:vertical;min-height:44px;font-family:inherit}
+h2{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);font-family:inherit;transition:border-color .15s}
+.tile:hover{border-color:var(--acc)}
+.tile .ic{font-size:24px}
+.tile .nm{font-weight:600;margin-top:6px;font-size:14px}
+.tile .hint{color:var(--dim);font-size:11px;margin-top:2px}
+.tile.cus{position:relative}
+.tile .del{position:absolute;top:8px;right:10px;color:var(--dim);cursor:pointer;font-size:13px}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:13px;min-width:0}
+button.primary{background:var(--acc);color:#04150e;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.clearbtn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>MISSION CONTROL</h1>
+<div class="sub">every brain, every feed, one page · type once, tap a brain</div>
+<textarea id="prompt" placeholder="type what you want to ask or search… then tap a brain. the ones marked preload send your text already typed in."></textarea>
+<h2>The brains</h2>
+<div class="grid" id="brains"></div>
+<h2>The feeds</h2>
+<div class="grid" id="feeds"></div>
+<h2>The stuff</h2>
+<div class="grid" id="stuff"></div>
+<h2>Yours</h2>
+<div class="grid" id="custom"></div>
+<div class="addrow">
+<input id="cName" placeholder="name">
+<input id="cUrl" placeholder="https://…">
+<button class="primary" onclick="addCustom()">add tile</button>
+</div>
+<div><button class="clearbtn" onclick="if(confirm('delete all your custom tiles?')){localStorage.removeItem('mc_custom');renderCustom();}">clear custom tiles</button></div>
+<script>
+const B=[
+["ChatGPT","🧠","https://chatgpt.com/",1,"preloads your text"],
+["Claude","🪶","https://claude.ai/new",1,"preloads your text"],
+["Copilot","🛸","https://copilot.microsoft.com/",1,"preloads your text"],
+["Gemini","✨","https://gemini.google.com/app",0,"opens fresh"],
+["Grok","⚡","https://grok.com/",0,"opens fresh"],
+["Perplexity","🔎","https://www.perplexity.ai/search",1,"preloads your text"],
+["DeepSeek","🐋","https://chat.deepseek.com/",0,"opens fresh"],
+["Meta AI","🌀","https://www.meta.ai/",0,"opens fresh"]
+];
+const F=[
+["Instagram","📸","https://instagram.com/"],
+["TikTok","🎵","https://www.tiktok.com/"],
+["Snapchat","👻","https://web.snapchat.com/"],
+["X","✖️","https://x.com/"],
+["Reddit","🤖","https://www.reddit.com/"],
+["YouTube","📺","https://www.youtube.com/"],
+["Discord","🎮","https://discord.com/app"],
+["Twitch","🟣","https://www.twitch.tv/"],
+["Pinterest","📌","https://www.pinterest.com/"],
+["LinkedIn","💼","https://www.linkedin.com/"]
+];
+const S=[
+["Spotify","🎧","https://open.spotify.com/"],
+["Venmo","💸","https://venmo.com/"],
+["Gmail","✉️","https://mail.google.com/"],
+["Drive","📁","https://drive.google.com/"],
+["Chess.com","♟️","https://www.chess.com/home"],
+["Duolingo","🦉","https://www.duolingo.com/"],
+["GitHub","🐙","https://github.com/"],
+["Notion","📓","https://www.notion.so/"],
+["Firefox","🦊","https://www.mozilla.org/firefox/"],
+["Base44","🧱","https://base44.com/"],
+["Replit","🛠️","https://replit.com/"]
+];
+const QP={ChatGPT:"https://chatgpt.com/?q=",Claude:"https://claude.ai/new?q=",Copilot:"https://copilot.microsoft.com/?q=",Perplexity:"https://www.perplexity.ai/search?q="};
+function go(base,pre){const p=document.getElementById('prompt').value.trim();if(pre&&p){window.open(pre+encodeURIComponent(p),'_blank');}else{window.open(base,'_blank');}}
+function tile(icon,nm,base,pre,hint){const b=document.createElement('button');b.className='tile';b.innerHTML='<div class="ic">'+icon+'</div><div class="nm">'+nm+'</div><div class="hint">'+(hint||'')+'</div>';b.onclick=()=>go(base,pre);return b;}
+B.forEach(([n,i,u,p,h])=>document.getElementById('brains').appendChild(tile(i,n,u,p,h)));
+F.forEach(([n,i,u])=>document.getElementById('feeds').appendChild(tile(i,n,u,0,'opens in a new tab')));
+S.forEach(([n,i,u])=>document.getElementById('stuff').appendChild(tile(i,n,u,0,'opens in a new tab')));
+function getC(){try{return JSON.parse(localStorage.getItem('mc_custom')||'[]')}catch(e){return[]}}
+function renderCustom(){const w=document.getElementById('custom');w.innerHTML='';getC().forEach((c,idx)=>{const b=tile('🔗',c.n,c.u,0,'your link');b.classList.add('cus');const d=document.createElement('span');d.className='del';d.textContent='✕';d.onclick=e=>{e.stopPropagation();const a=getC();a.splice(idx,1);localStorage.setItem('mc_custom',JSON.stringify(a));renderCustom();};b.appendChild(d);w.appendChild(b);});}
+function addCustom(){const n=document.getElementById('cName').value.trim(),u=document.getElementById('cUrl').value.trim();if(!n||!u)return;let url=u;if(!/^https?:\/\//.test(url))url='https://'+url;const a=getC();a.push({n:n,u:url});localStorage.setItem('mc_custom',JSON.stringify(a));document.getElementById('cName').value='';document.getElementById('cUrl').value='';renderCustom();}
+renderCustom();
+</script>
+</body>
+</html>
