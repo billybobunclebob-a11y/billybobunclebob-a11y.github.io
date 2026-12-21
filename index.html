@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everything</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0d0f12;--card:#171a1f;--line:#24282f;--txt:#e8eaed;--mut:#8b909a;--acc:#00e5a0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:20px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+header{padding:22px 0 6px;text-align:center}
+#clock{font-size:44px;font-weight:700;letter-spacing:1px}
+#date{color:var(--mut);font-size:14px;margin-top:2px}
+#greet{color:var(--acc);font-size:15px;margin-bottom:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;position:sticky;top:0;background:rgba(13,15,18,.92);backdrop-filter:blur(8px);z-index:5;max-width:720px;margin:0 auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--acc);color:#04140c;border-color:var(--acc);font-weight:600}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:13px}
+input,textarea,select{background:#0f1216;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px 12px;font-size:15px;width:100%;outline:none}
+textarea{resize:vertical;min-height:180px;font-family:inherit}
+button.b{background:var(--acc);color:#04140c;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+button.g{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid .card{margin:0;cursor:pointer;transition:transform .1s}
+.grid .card:active{transform:scale(.97)}
+.grid .card .ic{font-size:26px}
+.grid .card .nm{font-weight:600;margin-top:6px}
+.grid .card .ds{color:var(--mut);font-size:12px;margin-top:2px}
+ul.clean{list-style:none}
+ul.clean li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+li.done span.t{text-decoration:line-through;color:var(--mut)}
+.x{margin-left:auto;color:var(--mut);cursor:pointer;background:none;border:0;font-size:16px;padding:2px 6px}
+.streakbig{font-size:30px;font-weight:700;color:var(--acc)}
+.timer{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.center{text-align:center}
+#g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#1a1e24;border-radius:12px;padding:8px;touch-action:none;user-select:none}
+#g2048 div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;border-radius:8px;background:#22262d;color:#111}
+#ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:10px auto}
+#ttt button{aspect-ratio:1;background:#1a1e24;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:28px;cursor:pointer}
+.calcb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.calcb button{padding:14px;background:#1a1e24;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:18px;cursor:pointer}
+.calcop{color:var(--acc);font-weight:700}
+#calcDisp{font-size:28px;text-align:right;padding:12px;background:#0f1216;border-radius:10px;border:1px solid var(--line);min-height:52px;word-break:break-all}
+#newsList a{color:var(--txt);text-decoration:none}
+#newsList a:visited{color:var(--mut)}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.links a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center;color:var(--txt);text-decoration:none;font-size:13px;display:block}
+.links .rm{color:var(--mut);font-size:11px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div id="greet"></div>
+  <div id="clock">--:--</div>
+  <div id="date"></div>
+</header>
+</div>
+<nav id="tabs">
+  <button data-v="home" class="on">🏠 Home</button>
+  <button data-v="todos">✅ Todos</button>
+  <button data-v="notes">📝 Notes</button>
+  <button data-v="timer">⏰ Timer</button>
+  <button data-v="weather">☀️ Weather</button>
+  <button data-v="news">📰 News</button>
+  <button data-v="games">🎮 Games</button>
+  <button data-v="tools">🧮 Tools</button>
+  <button data-v="links">🔗 Links</button>
+</nav>
+<div class="wrap">
+
+<section class="view on" id="view-home">
+  <div class="card center">
+    <div class="streakbig">🔥 <span id="streakN">0</span> day streak</div>
+    <div class="mut" id="streakHint">finish one todo today to keep it alive</div>
+  </div>
+  <div class="grid">
+    <div class="card" onclick="show('todos')"><div class="ic">✅</div><div class="nm">To-dos</div><div class="ds" id="homeTodos">…</div></div>
+    <div class="card" onclick="show('weather')"><div class="ic">☀️</div><div class="nm">Weather</div><div class="ds" id="homeWeather">tap to load</div></div>
+    <div class="card" onclick="show('games')"><div class="ic">🎮</div><div class="nm">Games</div><div class="ds">2048 + tic-tac-toe</div></div>
+    <div class="card" onclick="show('news')"><div class="ic">📰</div><div class="nm">News</div><div class="ds">top stories live</div></div>
+    <div class="card" onclick="show('timer')"><div class="ic">⏰</div><div class="nm">Timer</div><div class="ds">pomodoro + countdown</div></div>
+    <div class="card" onclick="show('tools')"><div class="ic">🧮</div><div class="nm">Tools</div><div class="ds">calc + converter</div></div>
+  </div>
+</section>
+
+<section class="view" id="view-todos">
+  <div class="card">
+    <h2>✅ To-dos</h2>
+    <div class="row"><input id="todoInput" placeholder="add a task…" onkeydown="if(event.key==='Enter')addTodo()"><button class="b" onclick="addTodo()">Add</button></div>
+    <ul class="clean" id="todoList"></ul>
+    <div class="mut center" style="margin-top:10px">🔥 streak: <b id="streakN2">0</b></div>
+  </div>
+</section>
+
+<section class="view" id="view-notes">
+  <div class="card">
+    <h2>📝 Notes</h2>
+    <textarea id="notesArea" placeholder="type anything, it saves itself…" oninput="saveNotes()"></textarea>
+    <div class="mut" id="notesStat">saved</div>
+  </div>
+</section>
+
+<section class="view" id="view-timer">
+  <div class="card center">
+    <h2>⏰ Pomodoro</h2>
+    <div class="timer" id="pdDisplay">25:00</div>
+    <div class="mut" id="pdMode">work mode</div>
+    <div class="row center" style="justify-content:center;margin-top:10px">
+      <button class="b" id="pdBtn" onclick="pdToggle()">Start</button>
+      <button class="g" onclick="pdReset()">Reset</button>
+      <button class="g" onclick="pdSwitch()">Work/Break</button>
+    </div>
+    <div class="mut" style="margin-top:8px">sessions done today: <b id="pdCount">0</b></div>
+  </div>
+  <div class="card center">
+    <h2>⏳ Countdown</h2>
+    <div class="row" style="justify-content:center"><input id="cdMin" type="number" min="1" max="600" value="10" style="max-width:110px"><button class="b" onclick="cdStart()">Start</button><button class="g" onclick="cdStop()">Stop</button></div>
+    <div class="timer" id="cdDisplay">10:00</div>
+  </div>
+</section>
+
+<section class="view" id="view-weather">
+  <div class="card center">
+    <h2>☀️ Weather</h2>
+    <div id="wxBody" class="mut">loading…</div>
+    <button class="g" style="margin-top:10px" onclick="loadWeather(true)">Refresh</button>
+  </div>
+</section>
+
+<section class="view" id="view-news">
+  <div class="card">
+    <h2>📰 Top stories</h2>
+    <div class="mut" id="newsStat">loading…</div>
+    <ul class="clean" id="newsList"></ul>
+  </div>
+</section>
+
+<section class="view" id="view-games">
+  <div class="card">
+    <div class="row"><h2 style="margin:0">🎮 2048</h2><span class="mut">score: <b id="s2048">0</b></span><button class="g" onclick="init2048()" style="margin-left:auto">New game</button></div>
+    <div id="g2048" style="margin-top:10px"></div>
+    <div class="mut center" id="gm2048" style="margin-top:8px">swipe or use arrow keys</div>
+  </div>
+  <div class="card center">
+    <h2>⭕ Tic-tac-toe</h2>
+    <div id="ttt"></div>
+    <div class="mut" id="tttStat">you're X. you start.</div>
+    <button class="g" style="margin-top:8px" onclick="initTTT()">Reset</button>
+  </div>
+</section>
+
+<section class="view" id="view-tools">
+  <div class="card">
+    <h2>🧮 Calculator</h2>
+    <div id="calcDisp">0</div>
+    <div class="calcb">
+      <button onclick="calc('C')">C</button><button onclick="calc('neg')">±</button><button onclick="calc('%')">%</button><button class="calcop" onclick="calc('/')">÷</button>
+      <button onclick="calc('7')">7</button><button onclick="calc('8')">8</button><button onclick="calc('9')">9</button><button class="calcop" onclick="calc('*')">×</button>
+      <button onclick="calc('4')">4</button><button onclick="calc('5')">5</button><button onclick="calc('6')">6</button><button class="calcop" onclick="calc('-')">−</button>
+      <button onclick="calc('1')">1</button><button onclick="calc('2')">2</button><button onclick="calc('3')">3</button><button class="calcop" onclick="calc('+')">+</button>
+      <button onclick="calc('0')" style="grid-column:span 2">0</button><button onclick="calc('.')">.</button><button class="b" onclick="calc('=')">=</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📐 Converter</h2>
+    <select id="cvCat" onchange="cvFill()" style="margin-bottom:8px"><option value="len">Length</option><option value="wt">Weight</option><option value="tp">Temperature</option></select>
+    <div class="row"><input id="cvIn" type="number" value="1"><select id="cvFrom"></select></div>
+    <div class="center" style="margin:8px 0;font-size:20px">= <b id="cvOut">–</b> <select id="cvTo"></select></div>
+  </div>
+</section>
+
+<section class="view" id="view-links">
+  <div class="card">
+    <h2>🔗 Bookmarks</h2>
+    <div class="row" style="margin-bottom:10px"><input id="lnName" placeholder="name" style="max-width:110px"><input id="lnUrl" placeholder="site.com"><button class="b" onclick="addLink()">Add</button></div>
+    <div class="links" id="lnGrid"></div>
+  </div>
+</section>
+
+</div>
+<script>
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const LS=(k,v)=>v===undefined?localStorage.getItem('ev_'+k):localStorage.setItem('ev_'+k,v);
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('view-'+v).classList.add('on');
+  if(v==='weather'&&!$('wxBody').dataset.loaded)loadWeather();
+  if(v==='news'&&!$('newsList').children.length)loadNews();
+  if(v==='timer')pdTick();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+// ---------- clock / greeting ----------
+function tickClock(){
+  const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+}
+const h=new Date().getHours();
+$('greet').textContent=h<5?'up late, billy bob':h<12?'good morning, billy bob':h<18?'good afternoon, billy bob':'good evening, billy bob';
+tickClock();setInterval(tickClock,10000);
+// ---------- streak ----------
+function getStreak(){try{return JSON.parse(LS('streak'))||{n:0,last:''}}catch(e){return {n:0,last:''}}}
+function bumpStreak(){
+  const t=new Date().toDateString(),s=getStreak();
+  if(s.last===t)return;
+  s.n=(s.last===new Date(Date.now()-864e5).toDateString())?s.n+1:1;s.last=t;
+  LS('streak',JSON.stringify(s));drawStreak();
+}
+function drawStreak(){const s=getStreak().n||0;$('streakN').textContent=s;$('streakN2').textContent=s;
+  $('streakHint').textContent=s>0?'keep it alive: finish one todo today':'finish one todo today to start it';}
+// ---------- todos ----------
+let todos=[];try{todos=JSON.parse(LS('todos'))||[]}catch(e){}
+function saveTodos(){LS('todos',JSON.stringify(todos));drawTodos()}
+function addTodo(){const v=$('todoInput').value.trim();if(!v)return;todos.unshift({t:v,done:false});$('todoInput').value='';saveTodos()}
+function drawTodos(){
+  $('todoList').innerHTML=todos.map((td,i)=>'<li class="'+(td.done?'done':'')+'"><input type="checkbox" '+(td.done?'checked':'')+' onchange="todoCheck('+i+')"><span class="t">'+td.t.replace(/</g,'&lt;')+'</span><button class="x" onclick="delTodo('+i+')">✕</button></li>').join('')||'<li class="mut" style="border:0">nothing yet. add something.</li>';
+  $('homeTodos').textContent=todos.filter(t=>!t.done).length+' open';
+}
+function todoCheck(i){todos[i].done=!todos[i].done;if(todos[i].done)bumpStreak();saveTodos()}
+function delTodo(i){todos.splice(i,1);saveTodos()}
+drawTodos();drawStreak();
+// ---------- notes ----------
+$('notesArea').value=LS('notes')||'';
+let notesT;
+function saveNotes(){LS('notes',$('notesArea').value);$('notesStat').textContent='saving…';clearTimeout(notesT);notesT=setTimeout(()=>$('notesStat').textContent='saved ✓',500)}
+// ---------- pomodoro ----------
+let pd={left:1500,run:false,work:true,iv:null};
+let pdCount=0;
+try{const m=JSON.parse(LS('pdmeta'));if(m&&m.d===new Date().toDateString())pdCount=m.n||0}catch(e){}
+function pdDraw(){$('pdDisplay').textContent=String(Math.floor(pd.left/60)).padStart(2,'0')+':'+String(pd.left%60).padStart(2,'0');
+  $('pdMode').textContent=pd.work?'work mode':'break mode';$('pdCount').textContent=pdCount;}
+function pdTick(){
+  clearInterval(pd.iv);
+  pd.iv=setInterval(()=>{
+    if(!pd.run)return;
+    pd.left--;
+    if(pd.left<=0){pd.run=false;pd.work=!pd.work;pd.left=pd.work?1500:300;
+      if(!pd.work){pdCount++;LS('pdmeta',JSON.stringify({d:new Date().toDateString(),n:pdCount}))}
+      $('pdBtn').textContent='Start';}
+    pdDraw();
+  },1000);
+}
+function pdToggle(){pd.run=!pd.run;$('pdBtn').textContent=pd.run?'Pause':'Start';pdTick()}
+function pdReset(){pd.run=false;pd.left=pd.work?1500:300;$('pdBtn').textContent='Start';pdDraw()}
+function pdSwitch(){pd.work=!pd.work;pdReset()}
+pdDraw();
+// ---------- countdown ----------
+let cd={left:600,iv:null};
+function cdDraw(){$('cdDisplay').textContent=String(Math.floor(cd.left/60)).padStart(2,'0')+':'+String(cd.left%60).padStart(2,'0')}
+function cdStart(){clearInterval(cd.iv);cd.left=(+$('cdMin').value||10)*60;cdDraw();cd.iv=setInterval(()=>{cd.left--;if(cd.left<=0){clearInterval(cd.iv);cd.left=0}cdDraw()},1000)}
+function cdStop(){clearInterval(cd.iv)}
+cdDraw();
+// ---------- weather ----------
+const WMO={0:['☀️','Clear'],1:['🌤','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Overcast'],45:['🌫','Fog'],48:['🌫','Fog'],51:['🌦','Light drizzle'],53:['🌦','Drizzle'],55:['🌦','Drizzle'],61:['🌧','Light rain'],63:['🌧','Rain'],65:['🌧','Heavy rain'],66:['🌧','Freezing rain'],67:['🌧','Freezing rain'],71:['🌨','Light snow'],73:['🌨','Snow'],75:['🌨','Heavy snow'],77:['🌨','Snow'],80:['🌦','Showers'],81:['🌧','Showers'],82:['🌧','Heavy showers'],85:['🌨','Snow showers'],86:['🌨','Snow showers'],95:['⛈','Thunderstorm'],96:['⛈','Thunderstorm'],99:['⛈','Thunderstorm']};
+function loadWeather(force){
+  if(force)delete $('wxBody').dataset.loaded;
+  $('wxBody').dataset.loaded=1;$('wxBody').textContent='locating…';
+  const fallback=()=>fetchWx(37.7749,-122.4194,'San Francisco');
+  if(!navigator.geolocation){fallback();return}
+  navigator.geolocation.getCurrentPosition(
+    p=>fetchWx(p.coords.latitude,p.coords.longitude,'your spot'),
+    fallback,{timeout:4000});
+}
+async function fetchWx(lat,lon,place){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto');
+    const d=await r.json();
+    const c=d.current_weather,wc=WMO[c.weathercode]||['🌡','—'];
+    let out='<div style="font-size:40px">'+wc[0]+'</div><div style="font-size:26px;font-weight:700">'+Math.round(c.temperature)+'°C</div><div class="mut">'+wc[1]+' · near '+place+' · wind '+Math.round(c.windspeed)+' km/h</div><div style="margin-top:14px">';
+    for(let i=0;i<5;i++){const dw=WMO[d.daily.weather_code[i]]||['🌡',''];
+      out+='<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+new Date(d.daily.time[i]).toLocaleDateString([],{weekday:'short'})+' '+dw[0]+'</span><span>'+Math.round(d.daily.temperature_2m_max[i])+'° / '+Math.round(d.daily.temperature_2m_min[i])+'°</span></div>';}
+    $('wxBody').innerHTML=out+'</div>';
+    $('homeWeather').textContent=Math.round(c.temperature)+'°C '+wc[1];
+  }catch(e){$('wxBody').textContent='weather failed to load. tap refresh.'}
+}
+// ---------- news ----------
+async function loadNews(){
+  $('newsStat').textContent='loading…';
+  try{
+    const ids=(await (await fetch('https://hacker-news.firebaseio.com/v0/topstories.json')).json()).slice(0,12);
+    const items=await Promise.all(ids.map(i=>fetch('https://hacker-news.firebaseio.com/v0/item/'+i+'.json').then(r=>r.json())));
+    $('newsList').innerHTML=items.filter(Boolean).map(it=>'<li><div><a href="'+(it.url||('https://news.ycombinator.com/item?id='+it.id))+'" target="_blank" rel="noopener">'+(it.title||'untitled')+'</a><div class="mut">▲ '+it.score+' · '+it.by+'</div></div></li>').join('');
+    $('newsStat').textContent='live from hacker news';
+  }catch(e){$('newsStat').textContent='news failed to load, try again later'}
+}
+// ---------- 2048 ----------
+let g=[],sc=0;
+const COL={2:'#3a3f47',4:'#4a5058',8:'#00b37e',16:'#00e5a0',32:'#39d98a',64:'#f2c94c',128:'#f2994a',256:'#eb5757',512:'#bb6bd9',1024:'#2f80ed',2048:'#56ccf2'};
+function init2048(){g=Array(16).fill(0);sc=0;spawn();spawn();draw2048();$('gm2048').textContent='swipe or use arrow keys'}
+function spawn(){const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)g[e[Math.floor(Math.random()*e.length)]]=Math.random()<.9?2:4}
+function slide(l){const a=l.filter(v=>v);let gain=0;const o=[];
+  for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){o.push(a[i]*2);gain+=a[i]*2;i++}else o.push(a[i])}
+  while(o.length<4)o.push(0);
+  return {o,moved:o.some((v,i)=>v!==l[i]),gain}}
+function move2048(dir){
+  let moved=false;
+  for(let k=0;k<4;k++){
+    let idx=[];
+    if(dir===0)for(let c=0;c<4;c++)idx.push(k*4+c);
+    if(dir===2)for(let c=3;c>=0;c--)idx.push(k*4+c);
+    if(dir===1)for(let r=0;r<4;r++)idx.push(r*4+k);
+    if(dir===3)for(let r=3;r>=0;r--)idx.push(r*4+k);
+    const r=slide(idx.map(i=>g[i]));
+    if(r.moved){moved=true;r.o.forEach((v,j)=>g[idx[j]]=v);sc+=r.gain}
+  }
+  if(moved){spawn();draw2048();if(dead())$('gm2048').textContent='💀 game over. new game?';}
+}
+function dead(){for(let i=0;i<16;i++){if(!g[i])return false;const r=Math.floor(i/4),c=i%4;
+  if(c<3&&g[i]===g[i+1])return false;if(r<3&&g[i]===g[i+4])return false}return true}
+function draw2048(){$('g2048').innerHTML=g.map(v=>'<div style="'+(v?'background:'+(COL[v]||'#56ccf2'):'')+';color:'+(v>=8?'#0b0d10':'#c9ced6')+'">'+(v||'')+'</div>').join('');$('s2048').textContent=sc}
+document.addEventListener('keydown',e=>{
+  const m={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3};if(m[e.key]===undefined)return;
+  if(!$('view-games').classList.contains('on'))return;e.preventDefault();move2048(m[e.key]);
+});
+let ts=null;
+$('g2048').addEventListener('touchstart',e=>{ts=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+$('g2048').addEventListener('touchend',e=>{if(!ts)return;const dx=e.changedTouches[0].clientX-ts[0],dy=e.changedTouches[0].clientY-ts[1];
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>24)move2048(dx>0?2:0);else if(Math.abs(dy)>24)move2048(dy>0?3:1);ts=null},{passive:true});
+init2048();
+// ---------- tic tac toe ----------
+let tb=Array(9).fill(''),tf=false;
+function initTTT(){tb=Array(9).fill('');tf=false;drawTTT();$('tttStat').textContent="you're X. you start."}
+function drawTTT(){$('ttt').innerHTML=tb.map((v,i)=>'<button onclick="tttMove('+i+')">'+(v==='X'?'✕':v==='O'?'◯':'')+'</button>').join('')}
+function win(b,p){const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return W.some(w=>w.every(i=>b[i]===p))}
+function tttMove(i){
+  if(tf||tb[i])return;tb[i]='X';drawTTT();
+  if(win(tb,'X')){$('tttStat').textContent='you win 🎉';tf=true;return}
+  if(!tb.includes('')){$('tttStat').textContent='draw';tf=true;return}
+  let mv=-1;
+  for(const p of ['O','X']){
+    for(const line of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]){
+      if(line.filter(i=>tb[i]===p).length===2&&line.filter(i=>!tb[i]).length===1){mv=line.find(i=>!tb[i]);break}}
+    if(mv>=0&&p==='O')break;
+  }
+  if(mv<0&&!tb[4])mv=4;
+  if(mv<0){const cs=[0,2,6,8].filter(i=>!tb[i]);if(cs.length)mv=cs[Math.floor(Math.random()*cs.length)]}
+  if(mv<0){const f=tb.map((v,i)=>v?-1:i).filter(i=>i>=0);if(f.length)mv=f[Math.floor(Math.random()*f.length)]}
+  if(mv>=0)tb[mv]='O';drawTTT();
+  if(win(tb,'O')){$('tttStat').textContent='computer wins 💀';tf=true}
+  else if(!tb.includes('')){$('tttStat').textContent='draw';tf=true}
+}
+initTTT();
+// ---------- calculator ----------
+let cd0='0',cdAcc=null,cdOp=null,cdFresh=true;
+function calcDisp(){document.getElementById('calcDisp').textContent=cd0}
+function calc(k){
+  if(k>='0'&&k<='9'||k==='.'){if(cdFresh){cd0=k==='.'?'0.':k;cdFresh=false}else if(!(k==='.'&&cd0.includes('.')))cd0=cd0==='0'&&k!=='.'?k:cd0+k;}
+  else if(k==='C'){cd0='0';cdAcc=null;cdOp=null;cdFresh=true}
+  else if(k==='neg'){cd0=cd0.startsWith('-')?cd0.slice(1):'-'+cd0}
+  else if(k==='='){if(cdOp!==null&&cdAcc!==null){cd0=String(apply(cdAcc,cdOp,parseFloat(cd0)));cdAcc=null;cdOp=null;cdFresh=true}}
+  else{if(cdOp!==null&&!cdFresh){cdAcc=apply(cdAcc,cdOp,parseFloat(cd0));cd0=String(cdAcc)}else cdAcc=parseFloat(cd0);cdOp=k;cdFresh=true}
+  calcDisp();
+}
+function apply(a,op,b){if(op==='+')return Math.round((a+b)*1e10)/1e10;if(op==='-')return Math.round((a-b)*1e10)/1e10;if(op==='*')return Math.round(a*b*1e10)/1e10;if(op==='/')return b===0?'error':Math.round(a/b*1e10)/1e10;return b}
+calcDisp();
+// ---------- converter ----------
+const UNITS={len:{mm:.001,cm:.01,m:1,km:1000,in:.0254,ft:.3048,mi:1609.344},wt:{g:.001,kg:1,lb:.45359237,oz:.028349523},tp:'temp'};
+function cvFill(){
+  const c=$('cvCat').value,opts=Object.keys(UNITS[c]).map(u=>'<option>'+u+'</option>').join('');
+  $('cvFrom').innerHTML=opts;$('cvTo').innerHTML=opts;
+  $('cvTo').selectedIndex=1;
+}
+function cvRun(){
+  const c=$('cvCat').value,f=$('cvFrom').value,t=$('cvTo').value,v=parseFloat($('cvIn').value)||0;let r;
+  if(c==='tp'){const C=f==='C'?v:f==='F'?(v-32)*5/9:v-273.15;r=t==='C'?C:t==='F'?C*9/5+32:C+273.15}
+  else r=v*UNITS[c][f]/UNITS[c][t];
+  $('cvOut').textContent=Math.round(r*1e6)/1e6;
+}
+$('cvFrom').onchange=cvRun;$('cvTo').onchange=cvRun;$('cvIn').oninput=cvRun;
+cvFill();cvRun();
+// ---------- links ----------
+let links=[];try{links=JSON.parse(LS('links'))||[]}catch(e){}
+if(!links.length)links=[{n:'YouTube',u:'https://youtube.com'},{n:'Chess.com',u:'https://chess.com'},{n:'Reddit',u:'https://reddit.com'},{n:'Google',u:'https://google.com'},{n:'Spotify',u:'https://open.spotify.com'},{n:'Streak Graveyard',u:'https://daily-death-watch.base44.app'}];
+function drawLinks(){$('lnGrid').innerHTML=links.map((l,i)=>'<a href="'+l.u+'" target="_blank" rel="noopener">'+l.n+'<div class="rm" onclick="event.preventDefault();delLink('+i+')">remove ✕</div></a>').join('')}
+function addLink(){let n=$('lnName').value.trim(),u=$('lnUrl').value.trim();if(!u)return;if(!/https?:\/\//.test(u))u='https://'+u;if(!n)n=u.replace(/^https?:\/\//,'').split('/')[0];links.push({n,u});LS('links',JSON.stringify(links));$('lnName').value='';$('lnUrl').value='';drawLinks()}
+function delLink(i){links.splice(i,1);LS('links',JSON.stringify(links));drawLinks()}
+drawLinks();
+</script>
+</body>
+</html>
